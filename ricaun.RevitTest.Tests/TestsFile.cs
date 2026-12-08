@@ -92,6 +92,13 @@ namespace ricaun.RevitTest.Tests
         [Test]
         public void TestFileInfo()
         {
+            // Check the issue: https://github.com/ricaun-io/ricaun.RevitTest/issues/48
+            // To prevent the `PathTooLongException` in .NET Framework, you can use the following switches in your application configuration file (Revit.exe.config):
+            if (AppContext.TryGetSwitch("Switch.System.IO.BlockLongPaths", out bool blockLongPaths))
+                Console.WriteLine($"Switch.System.IO.BlockLongPaths: {blockLongPaths}");
+            if (AppContext.TryGetSwitch("Switch.System.IO.UseLegacyPathHandling", out bool legacy))
+                Console.WriteLine($"Switch.System.IO.UseLegacyPathHandling: {legacy}");
+
             // if path too long the `PathTooLongException` happens. Only in .NET Framework, not in .NET Core.
             var path = GetBigPathFileName();
             var fileInfo = new FileInfo(path);
