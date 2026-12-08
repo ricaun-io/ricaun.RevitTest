@@ -150,6 +150,24 @@ namespace ricaun.RevitTest.Console.Revit.Utils
                 return;
             }
 
+            try
+            {
+                TestEngine.GetTestFullNames(fileToTest, revitInstallationExist.InstallLocation);
+                foreach (var ex in TestEngine.Exceptions)
+                {
+                    if (ex is NotSupportedException)
+                        throw ex; 
+                }
+            }
+            catch (Exception ex)
+            {
+                var failTests = TestEngine.Fail(fileToTest, ex, testFilters);
+                actionOutput.Invoke(failTests.ToJson());
+
+                Thread.Sleep(SleepMillisecondsBeforeFinish);
+                return;
+            }
+
             int timeoutNotBusyCount = 0;
             bool sendFileWhenCreatedOrUpdated = true;
             bool testsFinishedForceToEnd = false;
