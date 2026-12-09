@@ -27,8 +27,6 @@ namespace ricaun.RevitTest.Application.Revit
         private static DialogBoxResolver DialogBoxResolver;
         private static bool IsTestRunning = false;
 
-        private const int TestAfterFinishSleepTime = 100;
-
         #region RevitTask Parameter
         static Func<Action, Task> revitTaskNone0 => RevitTask.Run;
         static Func<Action<UIApplication>, Task> revitTaskNone1 => RevitTask.Run;
@@ -224,8 +222,6 @@ namespace ricaun.RevitTest.Application.Revit
                         }
                     }
 
-                    // Todo: Send back the zip files
-                    await Task.Delay(TestAfterFinishSleepTime);
                     IsTestRunning = false;
                     PipeTestServer.Update((response) =>
                     {
