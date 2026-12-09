@@ -164,7 +164,7 @@ namespace ricaun.RevitTest.Application.Revit
 
                     var testsFullNames = new List<string>();
                     var testAssemblyModel = await RevitTask.Run((uiapp) => Application.ApplicationValidUser.ApplicationCheckTest(PipeTestServer, message));
-
+                    
                     if (testAssemblyModel is null)
                     {
                         ricaun.NUnit.TestEngine.Result = new TestModelResult((test) =>
@@ -208,17 +208,22 @@ namespace ricaun.RevitTest.Application.Revit
                         ricaun.NUnit.TestEngine.Result = null;
                     }
 
-                    if (testAssemblyModel.Tests.Count != testsFullNames.Count)
-                    foreach (var test in testAssemblyModel.Tests)
+                    var testModels = testAssemblyModel.Tests.SelectMany(e => e.Tests).ToArray();
+                    if (testModels.Length != testsFullNames.Count)
                     {
-                        if (testsFullNames.Contains(test.FullName))
+                        foreach (var testModel in testModels)
                         {
-                            PipeTestServer.Update((response) =>
+                            if (!testsFullNames.Contains(testModel.FullName))
                             {
-                                response.IsBusy = true;
-                                response.Test = test;
-                                response.Info = null;
-                            });
+                                Log.WriteLine($"\t {testModel.Time}\t {testModel}");
+                                testsFullNames.Add(testModel.FullName);
+                                PipeTestServer.Update((response) =>
+                                {
+                                    response.IsBusy = true;
+                                    response.Test = testModel;
+                                    response.Info = null;
+                                });
+                            }
                         }
                     }
 
