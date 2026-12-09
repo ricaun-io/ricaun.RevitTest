@@ -235,7 +235,10 @@ namespace ricaun.RevitTest.Console.Revit.Utils
                                     break;
                                 case nameof(TestResponse.IsTestFinish):
                                     var isTestFinish = message.IsTestFinish;
-                                    Log.WriteLine($"{revitInstallation}: IsTestFinish = {isTestFinish}");
+                                    if (isTestFinish)
+                                    {
+                                        Log.WriteLine($"{revitInstallation}: IsTestFinish = {isTestFinish}");
+                                    }
                                     testsFinishedForceToEnd = true;
                                     break;
                             }
