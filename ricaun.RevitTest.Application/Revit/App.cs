@@ -227,7 +227,7 @@ namespace ricaun.RevitTest.Application.Revit
                         }
                     }
 
-                    IsTestRunning = false;
+                    // Send Test Finish
                     PipeTestServer.Update((response) =>
                     {
                         response.IsTestFinish = true;
@@ -237,6 +237,16 @@ namespace ricaun.RevitTest.Application.Revit
                     });
 
                     ribbonItem.SetLargeImage(LargeImageNoBusy);
+
+                    // Finalize RevitTest
+                    IsTestRunning = false;
+                    PipeTestServer.Update((response) =>
+                    {
+                        response.IsTestFinish = false;
+                        response.IsBusy = false;
+                        response.Test = null;
+                        response.Info = null;
+                    });
 
                     testStopwatch.Stop();
                     Log.WriteLine($"Execute Total: {testStopwatch.Elapsed}");
