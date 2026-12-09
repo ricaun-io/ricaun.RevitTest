@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ## [1.12.0] / 2026-12-07
 ### Features
 - Update `ricaun.NUnit` to `1.6.0`.
+### Application
+- Update `TestExecuteUtils` to use improved `TestEngineFilter`.
 ### Console
 - Update `RevitTestUtils` to check if `GetTestFullNames` have `NotSupportedException` (Fix: #88)
 
