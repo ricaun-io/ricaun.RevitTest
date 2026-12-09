@@ -27,7 +27,6 @@ namespace ricaun.RevitTest.Application.Revit
         private static DialogBoxResolver DialogBoxResolver;
         private static bool IsTestRunning = false;
 
-        private const int TestThreadSleepMin = 50;
         private const int TestAfterFinishSleepTime = 100;
 
         #region RevitTask Parameter
