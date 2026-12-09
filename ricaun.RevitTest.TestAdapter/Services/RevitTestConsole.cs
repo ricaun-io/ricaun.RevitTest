@@ -26,6 +26,18 @@ namespace ricaun.RevitTest.TestAdapter.Services
             return applicationPath;
         }
 
+        static DateTime GetLastWriteTime(string path)
+        {
+            try
+            {
+                return new FileInfo(path).LastWriteTime;
+            }
+            catch
+            {
+                return DateTime.MinValue;
+            }
+        }
+
         private string ValidadeApplication(string applicationPath, bool showApplicationName = false)
         {
             if (string.IsNullOrWhiteSpace(applicationPath))
@@ -44,6 +56,7 @@ namespace ricaun.RevitTest.TestAdapter.Services
                 AdapterLogger.Logger.Info($"Application Download: {Path.GetFileName(applicationPath)}");
 
                 var applicationNewPath = Directory.GetFiles(directory, "*.exe", SearchOption.TopDirectoryOnly)
+                    .OrderByDescending(GetLastWriteTime)
                     .FirstOrDefault();
 
                 if (File.Exists(applicationNewPath))
