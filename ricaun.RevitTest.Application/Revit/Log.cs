@@ -99,7 +99,11 @@ namespace ricaun.RevitTest.Application.Revit
         public static void WriteLine(string value)
         {
             value = $"{LogName}: {value}";
-            Debug.WriteLine(value);
+#if DEBUG
+            var debug = value;
+            if (debug.Length > 256) debug = debug.Substring(0, 256) + "...";
+            Debug.WriteLine(debug);
+#endif
             WriteJornal(value);
             WriteFile(value);
         }
