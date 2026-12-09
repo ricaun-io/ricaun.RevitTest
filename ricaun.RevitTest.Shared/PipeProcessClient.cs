@@ -1,4 +1,5 @@
 ﻿using ricaun.NamedPipeWrapper;
+using ricaun.RevitTest.Shared.Extensions;
 using System;
 
 namespace ricaun.RevitTest.Shared
@@ -39,7 +40,7 @@ namespace ricaun.RevitTest.Shared
         {
             if (ClientMessage is null) ClientMessage = new TClient();
             response(ClientMessage);
-            NamedPipe?.PushMessage(ClientMessage);
+            NamedPipe?.PushMessage(ClientMessage.CloneJson());
         }
 
         private void NamedPipe_Connected(NamedPipeConnection<TServer, TClient> connection)

@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - Update `ricaun.NUnit` to `1.6.0`.
 ### Application
 - Update `TestExecuteUtils` to use improved `TestEngineFilter`.
+### Shared
+- Update `Client` and `Server` to use `CloneJson` force `Update` to send new reference.
+- Create `PipeTests` to check `Update` messages.
 ### Console
 - Update `RevitTestUtils` to check if `GetTestFullNames` have `NotSupportedException` (Fix: #88)
 
