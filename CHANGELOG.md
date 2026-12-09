@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ### Shared
 - Update `Client` and `Server` to use `CloneJson` force `Update` to send new reference.
 - Create `PipeTests` to check `Update` messages.
+- Remove `TestResponse.Tests` and add `TestResponse.IsTestFinish` to end the tests.
 ### Console
 - Update `RevitTestUtils` to check if `GetTestFullNames` have `NotSupportedException` (Fix: #88)
 

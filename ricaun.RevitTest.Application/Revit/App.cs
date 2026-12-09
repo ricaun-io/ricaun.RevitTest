@@ -12,6 +12,7 @@ using System;
 using System.Diagnostics;
 using System.Linq;
 using System.Threading.Tasks;
+using System.Collections.Generic;
 
 namespace ricaun.RevitTest.Application.Revit
 {
@@ -85,7 +86,6 @@ namespace ricaun.RevitTest.Application.Revit
                 response.IsBusy = RevitBusyService.IsRevitBusy;
                 response.Info = AppUtils.GetInfo() + $" [{TestUtils.GetInitialize()}]";
                 response.Test = null;
-                response.Tests = null;
             });
 
             PipeTestServer.ClientDisconnected = () =>
@@ -148,7 +148,6 @@ namespace ricaun.RevitTest.Application.Revit
                         response.IsBusy = true;
                         response.Test = null;
                         response.Info = null;
-                        response.Tests = null;
                     });
 
                     ribbonItem.SetLargeImage(LargeImageRun);
@@ -166,21 +165,20 @@ namespace ricaun.RevitTest.Application.Revit
                         }
                     }
 
+                    var testsFullNames = new List<string>();
                     var testAssemblyModel = await RevitTask.Run((uiapp) => Application.ApplicationValidUser.ApplicationCheckTest(PipeTestServer, message));
 
                     if (testAssemblyModel is null)
                     {
                         ricaun.NUnit.TestEngine.Result = new TestModelResult((test) =>
                         {
-                            //Debug.WriteLine($"\t TestModelResult: {test}");
+                            testsFullNames.Add(test.FullName);
                             PipeTestServer.Update((response) =>
                             {
                                 response.IsBusy = true;
                                 response.Test = test;
                                 response.Info = null;
-                                response.Tests = null;
                             });
-                            if (test.Time < TestThreadSleepMin) System.Threading.Thread.Sleep(TestThreadSleepMin);
                         });
 
                         {
@@ -213,23 +211,29 @@ namespace ricaun.RevitTest.Application.Revit
                         ricaun.NUnit.TestEngine.Result = null;
                     }
 
-                    PipeTestServer.Update((response) =>
+                    if (testAssemblyModel.Tests.Count != testsFullNames.Count)
+                    foreach (var test in testAssemblyModel.Tests)
                     {
-                        response.IsBusy = true;
-                        response.Test = null;
-                        response.Info = null;
-                        response.Tests = testAssemblyModel;
-                    });
+                        if (testsFullNames.Contains(test.FullName))
+                        {
+                            PipeTestServer.Update((response) =>
+                            {
+                                response.IsBusy = true;
+                                response.Test = test;
+                                response.Info = null;
+                            });
+                        }
+                    }
 
                     // Todo: Send back the zip files
                     await Task.Delay(TestAfterFinishSleepTime);
                     IsTestRunning = false;
                     PipeTestServer.Update((response) =>
                     {
+                        response.IsTestFinish = true;
                         response.IsBusy = false;
                         response.Test = null;
                         response.Info = null;
-                        response.Tests = null;
                     });
 
                     ribbonItem.SetLargeImage(LargeImageNoBusy);
@@ -267,7 +271,6 @@ namespace ricaun.RevitTest.Application.Revit
             {
                 response.Info = "OnShutdown";
                 response.Test = null;
-                response.Tests = null;
             });
 
             ribbonPanel?.Remove();
@@ -294,7 +297,6 @@ namespace ricaun.RevitTest.Application.Revit
                 {
                     response.IsBusy = control.IsRevitBusy;
                     response.Test = null;
-                    response.Tests = null;
                     response.Info = null;
                 });
             }

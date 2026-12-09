@@ -226,22 +226,17 @@ namespace ricaun.RevitTest.Console.Revit.Utils
                                         testsFinishedForceToEnd = false;
                                     }
                                     break;
-                                case nameof(TestResponse.Tests):
-                                    var tests = message.Tests;
-                                    if (tests is not null)
-                                    {
-                                        Log.WriteLine($"{revitInstallation}: {tests.Time} \t {tests}");
-                                        actionOutput?.Invoke(null); // Force to clear file
-                                        actionOutput?.Invoke(tests.ToJson());
-                                        testsFinishedForceToEnd = true;
-                                    }
-                                    break;
                                 case nameof(TestResponse.Info):
                                     var text = message.Info;
                                     if (text is not null)
                                     {
                                         Log.WriteLine($"{revitInstallation}: {text}");
                                     }
+                                    break;
+                                case nameof(TestResponse.IsTestFinish):
+                                    var isTestFinish = message.IsTestFinish;
+                                    Log.WriteLine($"{revitInstallation}: IsTestFinish = {isTestFinish}");
+                                    testsFinishedForceToEnd = true;
                                     break;
                             }
                         };
