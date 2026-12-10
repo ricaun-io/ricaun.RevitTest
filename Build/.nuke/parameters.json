@@ -1,4 +1,4 @@
 {
   "$schema": "./build.schema.json",
-  "Solution": "../ricaun.RevitTest.sln"
+  "Solution": "../ricaun.RevitTest.slnx"
 }

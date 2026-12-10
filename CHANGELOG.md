@@ -4,6 +4,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
+## [1.12.0] / 2026-12-07
+### Enhancements
+- Improve test speed performance. (Fix: #71)
+### Features
+- Update `ricaun.NUnit` to `1.6.0`.
+### Application
+- Update `TestExecuteUtils` to use improved `TestEngineFilter`.
+### Shared
+- Update `Client` and `Server` to use `CloneJson` force `Update` to send new reference.
+- Create `PipeTests` to check `Update` messages.
+- Remove `TestResponse.Tests` and add `TestResponse.IsTestFinish` to end the tests.
+### Console
+- Update `RevitTestUtils` to check if `GetTestFullNames` have `NotSupportedException` (Fix: #88)
+
 ## [1.11.1] / 2026-04-10
 ### Features
 - Update `ricaun.Revit.UI` to `0.9.0`.
@@ -635,6 +649,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - [x] TestsFail
 
 [vNext]: ../../compare/1.0.0...HEAD
+[1.12.0]: ../../compare/1.11.1...1.12.0
 [1.11.1]: ../../compare/1.11.0...1.11.1
 [1.11.0]: ../../compare/1.10.1...1.11.0
 [1.10.1]: ../../compare/1.10.0...1.10.1

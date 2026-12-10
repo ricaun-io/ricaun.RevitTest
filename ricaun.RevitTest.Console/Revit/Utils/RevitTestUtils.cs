@@ -150,6 +150,24 @@ namespace ricaun.RevitTest.Console.Revit.Utils
                 return;
             }
 
+            try
+            {
+                TestEngine.GetTestFullNames(fileToTest, revitInstallationExist.InstallLocation);
+                foreach (var ex in TestEngine.Exceptions)
+                {
+                    if (ex is NotSupportedException)
+                        throw ex; 
+                }
+            }
+            catch (Exception ex)
+            {
+                var failTests = TestEngine.Fail(fileToTest, ex, testFilters);
+                actionOutput.Invoke(failTests.ToJson());
+
+                Thread.Sleep(SleepMillisecondsBeforeFinish);
+                return;
+            }
+
             int timeoutNotBusyCount = 0;
             bool sendFileWhenCreatedOrUpdated = true;
             bool testsFinishedForceToEnd = false;
@@ -208,22 +226,20 @@ namespace ricaun.RevitTest.Console.Revit.Utils
                                         testsFinishedForceToEnd = false;
                                     }
                                     break;
-                                case nameof(TestResponse.Tests):
-                                    var tests = message.Tests;
-                                    if (tests is not null)
-                                    {
-                                        Log.WriteLine($"{revitInstallation}: {tests.Time} \t {tests}");
-                                        actionOutput?.Invoke(null); // Force to clear file
-                                        actionOutput?.Invoke(tests.ToJson());
-                                        testsFinishedForceToEnd = true;
-                                    }
-                                    break;
                                 case nameof(TestResponse.Info):
                                     var text = message.Info;
                                     if (text is not null)
                                     {
                                         Log.WriteLine($"{revitInstallation}: {text}");
                                     }
+                                    break;
+                                case nameof(TestResponse.IsTestFinish):
+                                    var isTestFinish = message.IsTestFinish;
+                                    if (isTestFinish)
+                                    {
+                                        Log.WriteLine($"{revitInstallation}: IsTestFinish = {isTestFinish}");
+                                    }
+                                    testsFinishedForceToEnd = true;
                                     break;
                             }
                         };

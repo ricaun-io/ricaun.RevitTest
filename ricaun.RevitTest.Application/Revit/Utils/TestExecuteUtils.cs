@@ -115,10 +115,10 @@ namespace ricaun.RevitTest.Application.Revit
                             if (TestEngineFilter.ExplicitEnabled == false)
                             {
                                 TestEngineFilter.ExplicitEnabled = false;
-                                TestEngineFilter.TestNames.AddRange(TestEngine.GetTestFullNames(filePath));
+                                TestEngineFilter.AddRange(TestEngine.GetTestFullNames(filePath));
                             }
 
-                            var originalTestNames = TestEngineFilter.TestNames.ToArray();
+                            var originalTestNames = TestEngineFilter.GetNames();
                             var testGroupNoContext = originalTestNames
                                 .GroupBy(str => str.Contains(containTestNameForNoRevitContext))
                                 .ToDictionary(group => group.Key, group => group.ToList());
@@ -126,16 +126,16 @@ namespace ricaun.RevitTest.Application.Revit
                             if (testGroupNoContext.TryGetValue(false, out var inContextTestNames))
                             {
                                 Log.WriteLine($"InContext: [{string.Join(",", inContextTestNames)}]");
-                                TestEngineFilter.TestNames.Clear();
-                                TestEngineFilter.TestNames.AddRange(inContextTestNames);
+                                TestEngineFilter.Reset();
+                                TestEngineFilter.AddRange(inContextTestNames.ToArray());
                                 modelTest = await revitTask.Run(() => TestEngine.TestAssembly(filePath, parameters));
                             }
 
                             if (testGroupNoContext.TryGetValue(true, out var testAsyncNames))
                             {
                                 Log.WriteLine($"Tasks: [{string.Join(",", testAsyncNames)}]");
-                                TestEngineFilter.TestNames.Clear();
-                                TestEngineFilter.TestNames.AddRange(testAsyncNames);
+                                TestEngineFilter.Reset();
+                                TestEngineFilter.AddRange(testAsyncNames.ToArray());
                                 var modelTestAsync = await Task.Run(() => TestEngine.TestAssembly(filePath, parameters));
                                 if (modelTest is null) modelTest = modelTestAsync;
                                 else
@@ -144,8 +144,8 @@ namespace ricaun.RevitTest.Application.Revit
                                 }
                             }
 
-                            TestEngineFilter.TestNames.Clear();
-                            TestEngineFilter.TestNames.AddRange(originalTestNames);
+                            TestEngineFilter.Reset();
+                            TestEngineFilter.AddRange(originalTestNames);
                         }
 
                         if (modelTest is null)
