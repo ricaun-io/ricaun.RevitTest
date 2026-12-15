@@ -158,14 +158,39 @@ namespace ricaun.RevitTest.TestAdapter
 
                 AdapterLogger.Logger.Info($"RunRevitTest: {source} [Version: {AdapterSettings.Settings.NUnit.Version}] [TestFilter: {filters.Length}]");
 
+                var consoleErrorTestCase = string.Empty;
+
                 await revit.RunExecuteTests(source, (testModel) => { RecordResultTestModel(frameworkHandle, source, tests, testModel); },
                     AdapterSettings.Settings.NUnit.Version,
                     AdapterSettings.Settings.NUnit.Language,
                     AdapterSettings.Settings.NUnit.Open,
                     AdapterSettings.Settings.NUnit.Close,
                     AdapterSettings.Settings.NUnit.Timeout,
-                    AdapterLogger.Logger.Debug, (message) => { if (IsLogDebug) AdapterLogger.Logger.Debug(message); }, AdapterLogger.Logger.Warning,
+                    AdapterLogger.Logger.Debug, 
+                    (message) => { if (IsLogDebug) AdapterLogger.Logger.Debug(message); }, 
+                    (error) => { consoleErrorTestCase += error + Environment.NewLine; AdapterLogger.Logger.Warning(error); },
                     filters);
+
+                if (!string.IsNullOrEmpty(consoleErrorTestCase))
+                {
+                    foreach (var test in tests)
+                    {
+                        var testCase = TestCaseUtils.Create(source, test.FullyQualifiedName + "." + test.DisplayName);
+                        AdapterLogger.Logger.Info($"\tTestCase: {testCase} [{testCase.DisplayName}] \t{testCase.Id}");
+                        var testResult = new TestResult(testCase);
+                        testResult.Outcome = TestOutcome.Failed;
+                        testResult.ErrorMessage = consoleErrorTestCase;
+                        frameworkHandle.RecordResult(testResult);
+                    }
+                    {
+                        var testCase = TestCaseUtils.Create(source, "ricaun.RevitTest.Console.Error");
+                        AdapterLogger.Logger.Info($"\tTestCase: {testCase} [{testCase.DisplayName}] \t{testCase.Id}");
+                        var testResult = new TestResult(testCase);
+                        testResult.Outcome = TestOutcome.Failed;
+                        testResult.ErrorMessage = consoleErrorTestCase;
+                        frameworkHandle.RecordResult(testResult);
+                    }
+                }
 
             }
 
