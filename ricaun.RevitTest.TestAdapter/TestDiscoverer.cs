@@ -85,11 +85,17 @@ namespace ricaun.RevitTest.TestAdapter
                         }
 
                         var testNames = new string[] { };
+                        var consoleErrorTestCase = string.Empty;
 
                         await revit.RunReadTests(source, (tests) => { testNames = tests; },
                             AdapterLogger.Logger.Debug,
                             AdapterLogger.Logger.Debug,
-                            AdapterLogger.Logger.Warning);
+                            (error) => { consoleErrorTestCase += error + Environment.NewLine; AdapterLogger.Logger.Warning(error); });
+
+                        if (!string.IsNullOrEmpty(consoleErrorTestCase))
+                        {
+                            testNames = new[] { TestAdapter.TestConsoleErrorFullName };
+                        }
 
                         AdapterLogger.Logger.Debug("DiscoverTests: -------------------------------");
                         AdapterLogger.Logger.Info($"DiscoverTests: {testNames.ToJson()}");

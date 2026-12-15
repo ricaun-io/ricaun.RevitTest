@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - Improve test error when `Console` fails to execute.
 ### Console
 - Force application to run with `CultureInfo.InvariantCulture`.
+### TestAdapter
+- Improve when `Console` application fails to execute by showing a base test and fail when run.
 
 ## [1.12.0] / 2026-12-07
 ### Enhancements

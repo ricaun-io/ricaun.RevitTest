@@ -16,6 +16,7 @@ namespace ricaun.RevitTest.TestAdapter
     {
         public const string ExecutorUriString = "executor://ricaun.RevitTest.TestExecutor/v1";
         public static readonly Uri ExecutorUri = new Uri(ExecutorUriString);
+        public const string TestConsoleErrorFullName = "ricaun.RevitTest.Console.Console.Error";
 
         // The adapter version
         protected string AdapterVersion { get; set; }

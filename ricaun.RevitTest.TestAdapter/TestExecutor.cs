@@ -166,8 +166,8 @@ namespace ricaun.RevitTest.TestAdapter
                     AdapterSettings.Settings.NUnit.Open,
                     AdapterSettings.Settings.NUnit.Close,
                     AdapterSettings.Settings.NUnit.Timeout,
-                    AdapterLogger.Logger.Debug, 
-                    (message) => { if (IsLogDebug) AdapterLogger.Logger.Debug(message); }, 
+                    AdapterLogger.Logger.Debug,
+                    (message) => { if (IsLogDebug) AdapterLogger.Logger.Debug(message); },
                     (error) => { consoleErrorTestCase += error + Environment.NewLine; AdapterLogger.Logger.Warning(error); },
                     filters);
 
@@ -182,8 +182,9 @@ namespace ricaun.RevitTest.TestAdapter
                         testResult.ErrorMessage = consoleErrorTestCase;
                         frameworkHandle.RecordResult(testResult);
                     }
+                    if (tests.Count == 0)
                     {
-                        var testCase = TestCaseUtils.Create(source, "ricaun.RevitTest.Console.Error");
+                        var testCase = TestCaseUtils.Create(source, TestAdapter.TestConsoleErrorFullName);
                         AdapterLogger.Logger.Info($"\tTestCase: {testCase} [{testCase.DisplayName}] \t{testCase.Id}");
                         var testResult = new TestResult(testCase);
                         testResult.Outcome = TestOutcome.Failed;
