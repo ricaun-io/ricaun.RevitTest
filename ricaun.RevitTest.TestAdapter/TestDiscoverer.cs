@@ -84,7 +84,7 @@ namespace ricaun.RevitTest.TestAdapter
 #endif
                         }
 
-                        var testNames = new string[] { };
+                        var testNames = new string[] { TestAdapter.TestConsoleErrorFullName };
                         var consoleErrorTestCase = string.Empty;
 
                         await revit.RunReadTests(source, (tests) => { testNames = tests; },

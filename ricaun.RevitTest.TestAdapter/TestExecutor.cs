@@ -159,8 +159,14 @@ namespace ricaun.RevitTest.TestAdapter
                 AdapterLogger.Logger.Info($"RunRevitTest: {source} [Version: {AdapterSettings.Settings.NUnit.Version}] [TestFilter: {filters.Length}]");
 
                 var consoleErrorTestCase = string.Empty;
+                var testRunsNames = new List<string>();
 
-                await revit.RunExecuteTests(source, (testModel) => { RecordResultTestModel(frameworkHandle, source, tests, testModel); },
+                await revit.RunExecuteTests(source,
+                    (testModel) =>
+                    {
+                        testRunsNames.Add(testModel.FullName);
+                        RecordResultTestModel(frameworkHandle, source, tests, testModel);
+                    },
                     AdapterSettings.Settings.NUnit.Version,
                     AdapterSettings.Settings.NUnit.Language,
                     AdapterSettings.Settings.NUnit.Open,
@@ -170,6 +176,11 @@ namespace ricaun.RevitTest.TestAdapter
                     (message) => { if (IsLogDebug) AdapterLogger.Logger.Debug(message); },
                     (error) => { consoleErrorTestCase += error + Environment.NewLine; AdapterLogger.Logger.Warning(error); },
                     filters);
+
+                if (testRunsNames.Count == 0 && string.IsNullOrEmpty(consoleErrorTestCase))
+                {
+                    consoleErrorTestCase += "Application failed to run any tests.";
+                }
 
                 if (!string.IsNullOrEmpty(consoleErrorTestCase))
                 {
