@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ## [1.12.1] / 2026-12-14
 ### Enhancements
 - Improve test error when `Console` fails to execute.
+### Features
+- Update `ricaun.NUnit` to `1.6.1` to fix language culture issue. (Fix: #90)
+- Update `ricaun.Revit.Installation` to `1.6.0`.
 ### Console
 - Force application to run with `CultureInfo.InvariantCulture`.
 ### TestAdapter
