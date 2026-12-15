@@ -1,11 +1,17 @@
 ﻿using ricaun.RevitTest.Command;
 using ricaun.RevitTest.Console.Revit.Utils;
 using System;
+using System.Globalization;
 
 namespace ricaun.RevitTest.Console.Revit
 {
     public class RevitRunTestService : IRunTestService
     {
+        public RevitRunTestService()
+        {
+            CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
+            CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.InvariantCulture;
+        }
         public string[] GetTests(string filePath)
         {
             return RevitTestUtils.GetTestFullNames(filePath);

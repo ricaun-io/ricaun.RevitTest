@@ -76,20 +76,30 @@ namespace ricaun.RevitTest.TestAdapter
                     }
                     using (var revit = new RevitTestConsole(application, source))
                     {
-                        if (revit.IsTrusted(out string message) == false)
+                        var isTrusted = revit.IsTrusted(out string messageNotTrusted);
+                        if (isTrusted == false)
                         {
-                            AdapterLogger.Logger.Error(message);
-#if !DEBUG
-                            break;
+                            AdapterLogger.Logger.Error(messageNotTrusted);
+#if DEBUG
+                            isTrusted = true;
 #endif
                         }
 
-                        var testNames = new string[] { };
+                        var testNames = new string[] { TestAdapter.TestConsoleErrorFullName };
+                        var consoleErrorTestCase = string.Empty;
 
-                        await revit.RunReadTests(source, (tests) => { testNames = tests; },
-                            AdapterLogger.Logger.Debug,
-                            AdapterLogger.Logger.Debug,
-                            AdapterLogger.Logger.Warning);
+                        if (isTrusted)
+                        {
+                            await revit.RunReadTests(source, (tests) => { testNames = tests; },
+                                AdapterLogger.Logger.Debug,
+                                AdapterLogger.Logger.Debug,
+                                (error) => { consoleErrorTestCase += error + Environment.NewLine; AdapterLogger.Logger.Warning(error); });
+                        }
+
+                        if (!string.IsNullOrEmpty(consoleErrorTestCase))
+                        {
+                            testNames = new[] { TestAdapter.TestConsoleErrorFullName };
+                        }
 
                         AdapterLogger.Logger.Debug("DiscoverTests: -------------------------------");
                         AdapterLogger.Logger.Info($"DiscoverTests: {testNames.ToJson()}");

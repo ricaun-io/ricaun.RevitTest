@@ -142,11 +142,12 @@ namespace ricaun.RevitTest.TestAdapter
 
             using (var revit = new RevitTestConsole(AdapterSettings.Settings.NUnit.Application, source))
             {
-                if (revit.IsTrusted(out string message) == false)
+                var isTrusted = revit.IsTrusted(out string messageNotTrusted);
+                if (isTrusted == false)
                 {
-                    AdapterLogger.Logger.Error(message);
-#if !DEBUG
-                    return;
+                    AdapterLogger.Logger.Error(messageNotTrusted);
+#if DEBUG
+                    isTrusted = true;
 #endif
                 }
 
@@ -158,14 +159,58 @@ namespace ricaun.RevitTest.TestAdapter
 
                 AdapterLogger.Logger.Info($"RunRevitTest: {source} [Version: {AdapterSettings.Settings.NUnit.Version}] [TestFilter: {filters.Length}]");
 
-                await revit.RunExecuteTests(source, (testModel) => { RecordResultTestModel(frameworkHandle, source, tests, testModel); },
-                    AdapterSettings.Settings.NUnit.Version,
-                    AdapterSettings.Settings.NUnit.Language,
-                    AdapterSettings.Settings.NUnit.Open,
-                    AdapterSettings.Settings.NUnit.Close,
-                    AdapterSettings.Settings.NUnit.Timeout,
-                    AdapterLogger.Logger.Debug, (message) => { if (IsLogDebug) AdapterLogger.Logger.Debug(message); }, AdapterLogger.Logger.Warning,
-                    filters);
+                var consoleErrorTestCase = string.Empty;
+                var testRunsNames = new List<string>();
+                if (isTrusted)
+                {
+                    await revit.RunExecuteTests(source,
+                        (testModel) =>
+                        {
+                            testRunsNames.Add(testModel.FullName);
+                            RecordResultTestModel(frameworkHandle, source, tests, testModel);
+                        },
+                        AdapterSettings.Settings.NUnit.Version,
+                        AdapterSettings.Settings.NUnit.Language,
+                        AdapterSettings.Settings.NUnit.Open,
+                        AdapterSettings.Settings.NUnit.Close,
+                        AdapterSettings.Settings.NUnit.Timeout,
+                        AdapterLogger.Logger.Debug,
+                        (message) => { if (IsLogDebug) AdapterLogger.Logger.Debug(message); },
+                        (error) => { consoleErrorTestCase += error + Environment.NewLine; AdapterLogger.Logger.Warning(error); },
+                        filters);
+                }
+
+                if (!isTrusted)
+                {
+                    consoleErrorTestCase += messageNotTrusted;
+                }
+
+                if (testRunsNames.Count == 0 && string.IsNullOrEmpty(consoleErrorTestCase))
+                {
+                    consoleErrorTestCase += $"Application {revit.FileName} failed to run any tests.";
+                }
+
+                if (!string.IsNullOrEmpty(consoleErrorTestCase))
+                {
+                    foreach (var test in tests)
+                    {
+                        var testCase = TestCaseUtils.Create(source, test.FullyQualifiedName + "." + test.DisplayName);
+                        AdapterLogger.Logger.Info($"\tTestCase: {testCase} [{testCase.DisplayName}] \t{testCase.Id}");
+                        var testResult = new TestResult(testCase);
+                        testResult.Outcome = TestOutcome.Failed;
+                        testResult.ErrorMessage = consoleErrorTestCase;
+                        frameworkHandle.RecordResult(testResult);
+                    }
+                    if (tests.Count == 0)
+                    {
+                        var testCase = TestCaseUtils.Create(source, TestAdapter.TestConsoleErrorFullName);
+                        AdapterLogger.Logger.Info($"\tTestCase: {testCase} [{testCase.DisplayName}] \t{testCase.Id}");
+                        var testResult = new TestResult(testCase);
+                        testResult.Outcome = TestOutcome.Failed;
+                        testResult.ErrorMessage = consoleErrorTestCase;
+                        frameworkHandle.RecordResult(testResult);
+                    }
+                }
 
             }
 
