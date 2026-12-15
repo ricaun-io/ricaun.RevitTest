@@ -11,6 +11,8 @@ namespace ricaun.RevitTest.TestAdapter.Services
     {
         private readonly string applicationPath;
 
+        public string FileName => Path.GetFileName(applicationPath);
+
         private string GetEnvironmentVariable(string applicationPath)
         {
             try

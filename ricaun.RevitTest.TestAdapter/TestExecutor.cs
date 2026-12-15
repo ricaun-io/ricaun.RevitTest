@@ -142,11 +142,12 @@ namespace ricaun.RevitTest.TestAdapter
 
             using (var revit = new RevitTestConsole(AdapterSettings.Settings.NUnit.Application, source))
             {
-                if (revit.IsTrusted(out string message) == false)
+                var isTrusted = revit.IsTrusted(out string messageNotTrusted);
+                if (isTrusted == false)
                 {
-                    AdapterLogger.Logger.Error(message);
-#if !DEBUG
-                    return;
+                    AdapterLogger.Logger.Error(messageNotTrusted);
+#if DEBUG
+                    isTrusted = true;
 #endif
                 }
 
@@ -160,26 +161,33 @@ namespace ricaun.RevitTest.TestAdapter
 
                 var consoleErrorTestCase = string.Empty;
                 var testRunsNames = new List<string>();
+                if (isTrusted)
+                {
+                    await revit.RunExecuteTests(source,
+                        (testModel) =>
+                        {
+                            testRunsNames.Add(testModel.FullName);
+                            RecordResultTestModel(frameworkHandle, source, tests, testModel);
+                        },
+                        AdapterSettings.Settings.NUnit.Version,
+                        AdapterSettings.Settings.NUnit.Language,
+                        AdapterSettings.Settings.NUnit.Open,
+                        AdapterSettings.Settings.NUnit.Close,
+                        AdapterSettings.Settings.NUnit.Timeout,
+                        AdapterLogger.Logger.Debug,
+                        (message) => { if (IsLogDebug) AdapterLogger.Logger.Debug(message); },
+                        (error) => { consoleErrorTestCase += error + Environment.NewLine; AdapterLogger.Logger.Warning(error); },
+                        filters);
+                }
 
-                await revit.RunExecuteTests(source,
-                    (testModel) =>
-                    {
-                        testRunsNames.Add(testModel.FullName);
-                        RecordResultTestModel(frameworkHandle, source, tests, testModel);
-                    },
-                    AdapterSettings.Settings.NUnit.Version,
-                    AdapterSettings.Settings.NUnit.Language,
-                    AdapterSettings.Settings.NUnit.Open,
-                    AdapterSettings.Settings.NUnit.Close,
-                    AdapterSettings.Settings.NUnit.Timeout,
-                    AdapterLogger.Logger.Debug,
-                    (message) => { if (IsLogDebug) AdapterLogger.Logger.Debug(message); },
-                    (error) => { consoleErrorTestCase += error + Environment.NewLine; AdapterLogger.Logger.Warning(error); },
-                    filters);
+                if (!isTrusted)
+                {
+                    consoleErrorTestCase += messageNotTrusted;
+                }
 
                 if (testRunsNames.Count == 0 && string.IsNullOrEmpty(consoleErrorTestCase))
                 {
-                    consoleErrorTestCase += "Application failed to run any tests.";
+                    consoleErrorTestCase += $"Application {revit.FileName} failed to run any tests.";
                 }
 
                 if (!string.IsNullOrEmpty(consoleErrorTestCase))
