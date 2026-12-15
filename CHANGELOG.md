@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ## [1.12.1] / 2026-12-14
 ### Enhancements
 - Improve test error when `Console` fails to execute.
+### Console
+- Force application to run with `CultureInfo.InvariantCulture`.
 
 ## [1.12.0] / 2026-12-07
 ### Enhancements
