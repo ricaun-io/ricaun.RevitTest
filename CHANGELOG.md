@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
 ## [1.13.0] / 2026-12-16
+### Enhancements
+- Update `Console` to use `net10.0-windows` with `SelfContained`.
 ### Build
 - Update `IBuildConsole` to copy zip to `NetCore` and `NetFramework` folders.
 ### TestAdapter
