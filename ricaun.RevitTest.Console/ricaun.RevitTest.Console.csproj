@@ -8,12 +8,6 @@
     <AutoGenerateBindingRedirects>false</AutoGenerateBindingRedirects>
   </PropertyGroup>
 
-  <!--<PropertyGroup Condition="!$(TargetFramework.StartsWith('net4'))">
-    <EnableDynamicLoading>false</EnableDynamicLoading>
-    <GenerateRuntimeConfigurationFiles>true</GenerateRuntimeConfigurationFiles>
-    <GenerateDependencyFile>false</GenerateDependencyFile>
-  </PropertyGroup>-->
-
   <PropertyGroup Condition="!$(TargetFramework.StartsWith('net4'))">
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <SelfContained>true</SelfContained>
