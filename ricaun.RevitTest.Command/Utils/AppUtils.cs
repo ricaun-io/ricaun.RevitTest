@@ -10,7 +10,7 @@ namespace ricaun.RevitTest.Command.Utils
         /// <returns></returns>
         public static string GetInfo()
         {
-            var info = $"{GetProduct()} {GetSemanticVersion()} [{GetTargetFrameworkName()}]";
+            var info = $"{GetProduct()} {GetSemanticVersion()} [{GetFrameworkDisplayName()}]";
             return info;
         }
 
@@ -47,6 +47,19 @@ namespace ricaun.RevitTest.Command.Utils
             catch { }
 
             return version;
+        }
+
+        /// <summary>
+        /// Get Framework Display Name
+        /// </summary>
+        /// <returns></returns>
+        public static string GetFrameworkDisplayName()
+        {
+            var assembly = Assembly.GetEntryAssembly();
+
+            return assembly?
+                .GetCustomAttribute<System.Runtime.Versioning.TargetFrameworkAttribute>()?
+                .FrameworkDisplayName ?? GetTargetFrameworkName();
         }
 
         /// <summary>
