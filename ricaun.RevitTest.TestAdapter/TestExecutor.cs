@@ -192,14 +192,17 @@ namespace ricaun.RevitTest.TestAdapter
 
                 if (!string.IsNullOrEmpty(consoleErrorTestCase))
                 {
-                    foreach (var test in tests)
+                    if (tests.Count != testRunsNames.Count)
                     {
-                        var testCase = TestCaseUtils.Create(source, test.FullyQualifiedName + "." + test.DisplayName);
-                        AdapterLogger.Logger.Info($"\tTestCase: {testCase} [{testCase.DisplayName}] \t{testCase.Id}");
-                        var testResult = new TestResult(testCase);
-                        testResult.Outcome = TestOutcome.Failed;
-                        testResult.ErrorMessage = consoleErrorTestCase;
-                        frameworkHandle.RecordResult(testResult);
+                        foreach (var test in tests)
+                        {
+                            var testCase = TestCaseUtils.Create(source, test.FullyQualifiedName + "." + test.DisplayName);
+                            AdapterLogger.Logger.Info($"\tTestCase: {testCase} [{testCase.DisplayName}] \t{testCase.Id}");
+                            var testResult = new TestResult(testCase);
+                            testResult.Outcome = TestOutcome.Failed;
+                            testResult.ErrorMessage = consoleErrorTestCase;
+                            frameworkHandle.RecordResult(testResult);
+                        }
                     }
                     if (tests.Count == 0)
                     {
