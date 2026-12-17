@@ -45,11 +45,13 @@ namespace ricaun.RevitTest.Console.Revit.Services
             return this;
         }
 
+        private readonly DateTime Now = DateTime.Now;
+
         private string GetCurrentUserApplicationPluginsFolder()
         {
             if (tempApplicationPluginsFolderEnabled)
             {
-                var tempPath = Path.Combine(Path.GetTempPath(), "ricaun.RevitTest", this.GetHashCode().ToString());
+                var tempPath = Path.Combine(Path.GetTempPath(), "ricaun.RevitTest", Now.ToString("yyyyMMddHHmmssfff"));
                 if (!Directory.Exists(tempPath))
                     Directory.CreateDirectory(tempPath);
                 return tempPath;
