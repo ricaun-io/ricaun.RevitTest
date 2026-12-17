@@ -40,6 +40,7 @@ namespace ricaun.RevitTest.Application.Revit
 
         public Result OnStartup(UIControlledApplication application)
         {
+            IsRunningHiddenUtil.Initialize();
             Log.Initilize(application);
 
             RevitBusyService = new RevitBusyService(application);
@@ -164,7 +165,7 @@ namespace ricaun.RevitTest.Application.Revit
 
                     var testsFullNames = new List<string>();
                     var testAssemblyModel = await RevitTask.Run((uiapp) => Application.ApplicationValidUser.ApplicationCheckTest(PipeTestServer, message));
-                    
+
                     if (testAssemblyModel is null)
                     {
                         ricaun.NUnit.TestEngine.Result = new TestModelResult((test) =>

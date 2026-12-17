@@ -211,8 +211,19 @@ namespace ricaun.RevitTest.Console.Revit.Utils
                             var startRevitLanguageArgument = RevitLanguageUtils.GetArgument(forceLanguageToRevit);
                             startRevitLanguageArgument = string.Join(" ", startRevitLanguageArgument, EnvironmentVariable.ProcessArguments);
 
+                            void ForceMonitorHostPID(ProcessStartInfo processStartInfo)
+                            {
+                                if (forceToCloseRevit)
+                                {
+                                    var processId = Process.GetCurrentProcess().Id.ToString();
+                                    processStartInfo.UseShellExecute = false;
+                                    processStartInfo.EnvironmentVariables["RICAUN_REVITTEST_HOST_PID"] = processId;
+                                    Log.WriteLine($"{revitInstallation}: Set EnvironmentVariable[RICAUN_REVITTEST_HOST_PID] {processId}");
+                                }
+                            }
+
                             if (startWithJournal & appPlugin.TryGetApplicationPluginsRevitAddin(
-                                revitInstallation.Version, 
+                                revitInstallation.Version,
                                 out string addinFile))
                             {
                                 var addinFolder = Path.GetDirectoryName(addinFile);
@@ -221,12 +232,12 @@ namespace ricaun.RevitTest.Console.Revit.Utils
                                 forceToCloseRevit = true;
 
                                 Log.WriteLine($"{revitInstallation}: StartWithJournal[{addinFolder}] {startRevitLanguageArgument}");
-                                process = revitInstallation.StartWithJournal(addinFolder, startRevitLanguageArgument);
+                                process = revitInstallation.StartWithJournal(ForceMonitorHostPID, addinFolder, startRevitLanguageArgument);
                             }
                             else
                             {
                                 Log.WriteLine($"{revitInstallation}: Start {startRevitLanguageArgument}");
-                                process = revitInstallation.Start(startRevitLanguageArgument);
+                                process = revitInstallation.Start(ForceMonitorHostPID, startRevitLanguageArgument);
                             }
                         }
 
