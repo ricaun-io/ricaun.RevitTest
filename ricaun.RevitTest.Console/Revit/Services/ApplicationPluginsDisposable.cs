@@ -2,6 +2,7 @@
 using ricaun.RevitTest.Command.Extensions;
 using System;
 using System.IO;
+using System.Linq;
 
 namespace ricaun.RevitTest.Console.Revit.Services
 {
@@ -70,6 +71,49 @@ namespace ricaun.RevitTest.Console.Revit.Services
                 Directory.CreateDirectory(applicationPluginsBundleFolder);
 
             return applicationPluginsBundleFolder;
+        }
+
+        /// <summary>
+        /// Get the latest Revit addin file from the application plugins bundle folder for the specified version.
+        /// </summary>
+        /// <param name="version">The Revit version number.</param>
+        /// <param name="addinFile">The path to the latest Revit addin file.</param>
+        /// <returns>True if a suitable addin file is found; otherwise, false.</returns>
+        /// <remarks>
+        /// revitaddin.bundle
+        /// | --PackageContents.xml
+        /// | --Contents
+        /// |   | --1.0.0
+        /// |   |   | --2021
+        /// |   |   |   | --revitaddin.addin
+        /// |   |   |   | --revitaddin.dll
+        /// |   |   | --2025
+        /// |   |   |   | --revitaddin.addin
+        /// |   |   |   | --revitaddin.dll
+        /// </remarks>
+        public bool TryGetApplicationPluginsRevitAddin(int version, out string addinFile)
+        {
+            addinFile = null;
+            var applicationPluginsBundleFolder = GetApplicationPluginsBundleFolder();
+            if (!Directory.Exists(applicationPluginsBundleFolder))
+            {
+                return false;
+            }
+
+            try
+            {
+                var addins = Directory.GetFiles(applicationPluginsBundleFolder, "*.addin", SearchOption.AllDirectories);
+
+                addinFile = addins
+                    .OrderByDescending(e => int.Parse(Path.GetFileName(Path.GetDirectoryName(e))))
+                    .Where(e => int.Parse(Path.GetFileName(Path.GetDirectoryName(e))) <= version)
+                    .FirstOrDefault();
+
+                return addinFile != null;
+            }
+            catch { }
+
+            return false;
         }
 
         public ApplicationPluginsDisposable UpdateRevitAddinFile(string vendorId = null, string addInId = null)
