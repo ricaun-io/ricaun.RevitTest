@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - Update `Console` to use `net10.0-windows` with `SelfContained`.
 ### Build
 - Update `IBuildConsole` to copy zip to `NetCore` and `NetFramework` folders.
+### Console
+- Create `PublishAfterBuild.targets` to publish after build and replace the output file.
 ### TestAdapter
 - Update to use `NetCore` and `NetFramework` folders.
 
