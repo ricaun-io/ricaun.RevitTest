@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ### Console
 - Create `PublishAfterBuild.targets` to publish after build and replace the output file.
 - Update `ApplicationPluginsDisposable` to support `TempFolder`.
+- Update `RevitTestUtils` to support `StartWithJournal` and `Hidden` metadata.
 ### TestAdapter
 - Update to use `NetCore` and `NetFramework` folders.
 

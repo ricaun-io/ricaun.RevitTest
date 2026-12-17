@@ -373,15 +373,15 @@ namespace ricaun.RevitTest.Console.Revit.Utils
         private static void UpdateRevitAddinFileUsingTestMetadata(ApplicationPluginsDisposable appPlugin, string fileToTest)
         {
             var assemblyMetadatas = TestEngine.GetAssemblyMetadataAttributes(fileToTest);
-            var vendorIdMetadata = assemblyMetadatas.FirstOrDefault(e => e.Key == "ricaun.RevitTest.Application.VendorId");
-            var addInIdMetadata = assemblyMetadatas.FirstOrDefault(e => e.Key == "ricaun.RevitTest.Application.AddInId");
+            var vendorIdMetadata = assemblyMetadatas.FirstOrDefault(e => e.Key == MetadataVariable.VendorId);
+            var addInIdMetadata = assemblyMetadatas.FirstOrDefault(e => e.Key == MetadataVariable.AddInId);
             appPlugin.UpdateRevitAddinFile(vendorIdMetadata?.Value, addInIdMetadata?.Value);
         }
 
         private static bool GetHiddenMetadata(string fileToTest)
         {
             var assemblyMetadatas = TestEngine.GetAssemblyMetadataAttributes(fileToTest);
-            var hiddenMetadata = assemblyMetadatas.FirstOrDefault(e => e.Key == "ricaun.RevitTest.Application.Hidden");
+            var hiddenMetadata = assemblyMetadatas.FirstOrDefault(e => e.Key == MetadataVariable.Hidden);
             return hiddenMetadata != null && bool.TryParse(hiddenMetadata.Value, out var result) && result;
         }
 
