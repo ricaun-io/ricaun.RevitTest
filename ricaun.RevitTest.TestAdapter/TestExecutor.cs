@@ -166,6 +166,7 @@ namespace ricaun.RevitTest.TestAdapter
                     await revit.RunExecuteTests(source,
                         (testModel) =>
                         {
+                            if (testRunsNames.Count == 0) consoleErrorTestCase = string.Empty;
                             testRunsNames.Add(testModel.FullName);
                             RecordResultTestModel(frameworkHandle, source, tests, testModel);
                         },
