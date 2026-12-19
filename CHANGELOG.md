@@ -9,10 +9,15 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - Update `Console` to use `net10.0-windows` with `SelfContained`.
 ### Build
 - Update `IBuildConsole` to copy zip to `NetCore` and `NetFramework` folders.
+### App
+- Create `IsRunningHiddenUtil` to force hide icon in the taskbar and force to kill when host process id is not running.
+- Update `ricaun.Revit.UI.Tasks` to `1.0.2` to fix `Task` issue.
+- Update `ricaun.NUnit` to `1.6.2`.
 ### Console
 - Create `PublishAfterBuild.targets` to publish after build and replace the output file.
 - Update `ApplicationPluginsDisposable` to support `TempFolder`.
 - Update `RevitTestUtils` to support `StartWithJournal` and `Hidden` metadata.
+- Update `ricaun.Revit.Installation` to `1.6.1`.
 ### TestAdapter
 - Update to use `NetCore` and `NetFramework` folders.
 
