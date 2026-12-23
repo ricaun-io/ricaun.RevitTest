@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ## [1.13.0] / 2026-12-16
 ### Enhancements
 - Update `Console` to use `net10.0-windows` with `SelfContained`.
+- Support `Hidden` metadata to execute tests hidden without other addins. (Fix: #92)
 ### Build
 - Update `IBuildConsole` to copy zip to `NetCore` and `NetFramework` folders.
 ### App
@@ -17,7 +18,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - Create `PublishAfterBuild.targets` to publish after build and replace the output file.
 - Update `ApplicationPluginsDisposable` to support `TempFolder`.
 - Update `RevitTestUtils` to support `StartWithJournal` and `Hidden` metadata.
-- Update `ricaun.Revit.Installation` to `1.7.0`.
+- Update `ricaun.Revit.Installation` to `1.7.0`. (Support `RevitWindowRestore`)
 ### TestAdapter
 - Update to use `NetCore` and `NetFramework` folders.
 
