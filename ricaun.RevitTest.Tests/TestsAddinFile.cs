@@ -4,6 +4,7 @@ using System;
 using System.IO;
 using System.Linq;
 
+[assembly: System.Reflection.AssemblyMetadata("ricaun.RevitTest.Application.Hidden", "true")]
 [assembly: System.Reflection.AssemblyMetadata("ricaun.RevitTest.Application.VendorId", "VendorId")]
 // [assembly: System.Reflection.AssemblyMetadata("ricaun.RevitTest.Application.AddInId", "11111111-2222-3333-4444-555555555555")]
 

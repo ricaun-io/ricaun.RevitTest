@@ -4,6 +4,24 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
+## [1.13.0] / 2026-12-16
+### Enhancements
+- Update `Console` to use `net10.0-windows` with `SelfContained`.
+- Support `Hidden` metadata to execute tests hidden without other addins. (Fix: #92)
+### Build
+- Update `IBuildConsole` to copy zip to `NetCore` and `NetFramework` folders.
+### App
+- Create `IsRunningHiddenUtil` to force hide icon in the taskbar and force to kill when host process id is not running.
+- Update `ricaun.Revit.UI.Tasks` to `1.0.2` to fix `Task` issue.
+- Update `ricaun.NUnit` to `1.6.2`.
+### Console
+- Create `PublishAfterBuild.targets` to publish after build and replace the output file.
+- Update `ApplicationPluginsDisposable` to support `TempFolder`.
+- Update `RevitTestUtils` to support `StartWithJournal` and `Hidden` metadata.
+- Update `ricaun.Revit.Installation` to `1.7.0`. (Support `RevitWindowRestore`)
+### TestAdapter
+- Update to use `NetCore` and `NetFramework` folders.
+
 ## [1.12.1] / 2026-12-14
 ### Enhancements
 - Improve test error when `Console` fails to execute.
@@ -662,6 +680,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - [x] TestsFail
 
 [vNext]: ../../compare/1.0.0...HEAD
+[1.13.0]: ../../compare/1.12.1...1.13.0
 [1.12.1]: ../../compare/1.12.0...1.12.1
 [1.12.0]: ../../compare/1.11.1...1.12.0
 [1.11.1]: ../../compare/1.11.0...1.11.1

@@ -2,6 +2,7 @@
 using ricaun.RevitTest.Command.Extensions;
 using System;
 using System.IO;
+using System.Linq;
 
 namespace ricaun.RevitTest.Console.Revit.Services
 {
@@ -35,6 +36,86 @@ namespace ricaun.RevitTest.Console.Revit.Services
             return this;
         }
 
+        private bool tempApplicationPluginsFolderEnabled = false;
+        public ApplicationPluginsDisposable SetTempApplicationPluginsFolder(bool enabled)
+        {
+            if (Initialized)
+                throw new InvalidOperationException("ApplicationPluginsDisposable must not be initialized before setting the temporary application plugins folder.");
+
+            this.tempApplicationPluginsFolderEnabled = enabled;
+            return this;
+        }
+
+        private readonly DateTime Now = DateTime.Now;
+
+        private string GetCurrentUserApplicationPluginsFolder()
+        {
+            if (tempApplicationPluginsFolderEnabled)
+            {
+                var tempPath = Path.Combine(Path.GetTempPath(), "ricaun.RevitTest", Now.ToString("yyyyMMddHHmmssfff"));
+                if (!Directory.Exists(tempPath))
+                    Directory.CreateDirectory(tempPath);
+                return tempPath;
+            }
+
+            return RevitUtils.GetCurrentUserApplicationPluginsFolder();
+        }
+
+        public string GetApplicationPluginsBundleFolder()
+        {
+            var applicationPluginsFolder = GetCurrentUserApplicationPluginsFolder();
+            var applicationPluginsName = Path.GetFileNameWithoutExtension(applicationPluginsPath);
+            var applicationPluginsBundleFolder = Path.Combine(applicationPluginsFolder, applicationPluginsName);
+
+            if (!Directory.Exists(applicationPluginsBundleFolder))
+                Directory.CreateDirectory(applicationPluginsBundleFolder);
+
+            return applicationPluginsBundleFolder;
+        }
+
+        /// <summary>
+        /// Get the latest Revit addin file from the application plugins bundle folder for the specified version.
+        /// </summary>
+        /// <param name="version">The Revit version number.</param>
+        /// <param name="addinFile">The path to the latest Revit addin file.</param>
+        /// <returns>True if a suitable addin file is found; otherwise, false.</returns>
+        /// <remarks>
+        /// revitaddin.bundle
+        /// | --PackageContents.xml
+        /// | --Contents
+        /// |   | --1.0.0
+        /// |   |   | --2021
+        /// |   |   |   | --revitaddin.addin
+        /// |   |   |   | --revitaddin.dll
+        /// |   |   | --2025
+        /// |   |   |   | --revitaddin.addin
+        /// |   |   |   | --revitaddin.dll
+        /// </remarks>
+        public bool TryGetApplicationPluginsRevitAddin(int version, out string addinFile)
+        {
+            addinFile = null;
+            var applicationPluginsBundleFolder = GetApplicationPluginsBundleFolder();
+            if (!Directory.Exists(applicationPluginsBundleFolder))
+            {
+                return false;
+            }
+
+            try
+            {
+                var addins = Directory.GetFiles(applicationPluginsBundleFolder, "*.addin", SearchOption.AllDirectories);
+
+                addinFile = addins
+                    .OrderByDescending(e => int.Parse(Path.GetFileName(Path.GetDirectoryName(e))))
+                    .Where(e => int.Parse(Path.GetFileName(Path.GetDirectoryName(e))) <= version)
+                    .FirstOrDefault();
+
+                return addinFile != null;
+            }
+            catch { }
+
+            return false;
+        }
+
         public ApplicationPluginsDisposable UpdateRevitAddinFile(string vendorId = null, string addInId = null)
         {
             if (!Initialized)
@@ -49,9 +130,7 @@ namespace ricaun.RevitTest.Console.Revit.Services
             if (!Guid.TryParse(addInId, out var _))
                 addInId = null;
 
-            var applicationPluginsFolder = RevitUtils.GetCurrentUserApplicationPluginsFolder();
-            var applicationPluginsName = Path.GetFileNameWithoutExtension(applicationPluginsPath);
-            var applicationPluginsBundleFolder = Path.Combine(applicationPluginsFolder, applicationPluginsName);
+            var applicationPluginsBundleFolder = GetApplicationPluginsBundleFolder();
 
             if (!Directory.Exists(applicationPluginsBundleFolder))
                 return this;
@@ -93,7 +172,7 @@ namespace ricaun.RevitTest.Console.Revit.Services
         public ApplicationPluginsDisposable Initialize()
         {
             if (string.IsNullOrEmpty(applicationPluginsPath)) return this;
-            var applicationPluginsFolder = RevitUtils.GetCurrentUserApplicationPluginsFolder();
+            var applicationPluginsFolder = GetCurrentUserApplicationPluginsFolder();
             Initialized = ApplicationPluginsUtils.DownloadBundle(applicationPluginsFolder, applicationPluginsPath, downloadException, logConsole);
 
             if (applicationPluginsPathDelete)
@@ -107,7 +186,7 @@ namespace ricaun.RevitTest.Console.Revit.Services
         public void Dispose()
         {
             if (string.IsNullOrEmpty(applicationPluginsPath)) return;
-            var applicationPluginsFolder = RevitUtils.GetCurrentUserApplicationPluginsFolder();
+            var applicationPluginsFolder = GetCurrentUserApplicationPluginsFolder();
             var applicationPluginsName = Path.GetFileNameWithoutExtension(applicationPluginsPath);
             ApplicationPluginsUtils.DeleteBundle(applicationPluginsFolder, applicationPluginsName);
         }

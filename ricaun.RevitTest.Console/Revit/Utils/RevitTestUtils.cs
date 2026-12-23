@@ -99,7 +99,7 @@ namespace ricaun.RevitTest.Console.Revit.Utils
         /// Create Revit Server
         /// </summary>
         /// <param name="fileToTest"></param>
-        /// <param name="revitVersionNumber"></param>
+        /// <param name="revitVersion"></param>
         /// <param name="actionOutput"></param>
         /// <param name="forceLanguageToRevit"></param>
         /// <param name="forceToOpenNewRevit"></param>
@@ -142,7 +142,7 @@ namespace ricaun.RevitTest.Console.Revit.Utils
             if (revitInstallationExist.Version < MinimalRevitVersion)
             {
                 var exceptionRevitVersion = new Exception($"Revit version {revitInstallationExist.Version} is not compatible with the application, minimal Revit version {MinimalRevitVersion}.");
-                
+
                 var failTests = TestEngine.Fail(fileToTest, exceptionRevitVersion, testFilters);
                 actionOutput.Invoke(failTests.ToJson());
 
@@ -156,7 +156,7 @@ namespace ricaun.RevitTest.Console.Revit.Utils
                 foreach (var ex in TestEngine.Exceptions)
                 {
                     if (ex is NotSupportedException)
-                        throw ex; 
+                        throw ex;
                 }
             }
             catch (Exception ex)
@@ -178,9 +178,16 @@ namespace ricaun.RevitTest.Console.Revit.Utils
                 sendFileWhenCreatedOrUpdated = exists;
             };
 
+            var startWithJournal = GetHiddenMetadata(fileToTest);
+            if (startWithJournal)
+            {
+                Log.WriteLine($"RevitTest: StartWithJournal is true, force to open new Revit section.");
+                forceToOpenNewRevit = true;
+            }
+
             using (new FileWatcher().Initialize(fileToTest, resetSendFile))
             {
-                using (var appPlugin = CreateApplicationPlugin())
+                using (var appPlugin = CreateApplicationPlugin(startWithJournal))
                 {
                     Debug.WriteLine($"Application Install: {appPlugin.Initialized}");
 
@@ -203,8 +210,43 @@ namespace ricaun.RevitTest.Console.Revit.Utils
                         {
                             var startRevitLanguageArgument = RevitLanguageUtils.GetArgument(forceLanguageToRevit);
                             startRevitLanguageArgument = string.Join(" ", startRevitLanguageArgument, EnvironmentVariable.ProcessArguments);
-                            Log.WriteLine($"{revitInstallation}: Start {startRevitLanguageArgument}");
-                            process = revitInstallation.Start(startRevitLanguageArgument);
+
+                            void ForceMonitorHostPID(ProcessStartInfo processStartInfo)
+                            {
+                                if (forceToCloseRevit)
+                                {
+                                    var processId = Process.GetCurrentProcess().Id.ToString();
+                                    processStartInfo.UseShellExecute = false;
+                                    processStartInfo.EnvironmentVariables["RICAUN_REVITTEST_HOST_PID"] = processId;
+                                    Log.WriteLine($"{revitInstallation}: Set EnvironmentVariable[RICAUN_REVITTEST_HOST_PID] {processId}");
+                                }
+                            }
+
+                            if (startWithJournal & appPlugin.TryGetApplicationPluginsRevitAddin(
+                                revitInstallation.Version,
+                                out string addinFile))
+                            {
+                                var addinFolder = Path.GetDirectoryName(addinFile);
+
+                                var startRevitLanguageArgumentSplit = startRevitLanguageArgument
+                                    .Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries)
+                                    .ToList();
+
+                                startRevitLanguageArgumentSplit.Remove("/runmaximized"); // Remove Maximized to support hidden execution
+                                startRevitLanguageArgumentSplit.Add("/runhidden"); // Force To run Hidden
+                                startRevitLanguageArgumentSplit.Add("/nosplash"); // Force to not show splash screen
+
+                                startRevitLanguageArgument = string.Join(" ", startRevitLanguageArgumentSplit);
+                                forceToCloseRevit = true;
+
+                                Log.WriteLine($"{revitInstallation}: StartWithJournal[{addinFolder}] {startRevitLanguageArgument}");
+                                process = revitInstallation.StartWithJournal(ForceMonitorHostPID, addinFolder, startRevitLanguageArgument);
+                            }
+                            else
+                            {
+                                Log.WriteLine($"{revitInstallation}: Start {startRevitLanguageArgument}");
+                                process = revitInstallation.Start(ForceMonitorHostPID, startRevitLanguageArgument);
+                            }
                         }
 
                         var client = new PipeTestClient(process);
@@ -350,18 +392,26 @@ namespace ricaun.RevitTest.Console.Revit.Utils
         private static void UpdateRevitAddinFileUsingTestMetadata(ApplicationPluginsDisposable appPlugin, string fileToTest)
         {
             var assemblyMetadatas = TestEngine.GetAssemblyMetadataAttributes(fileToTest);
-            var vendorIdMetadata = assemblyMetadatas.FirstOrDefault(e => e.Key == "ricaun.RevitTest.Application.VendorId");
-            var addInIdMetadata = assemblyMetadatas.FirstOrDefault(e => e.Key == "ricaun.RevitTest.Application.AddInId");
+            var vendorIdMetadata = assemblyMetadatas.FirstOrDefault(e => e.Key == MetadataVariable.VendorId);
+            var addInIdMetadata = assemblyMetadatas.FirstOrDefault(e => e.Key == MetadataVariable.AddInId);
             appPlugin.UpdateRevitAddinFile(vendorIdMetadata?.Value, addInIdMetadata?.Value);
         }
 
+        private static bool GetHiddenMetadata(string fileToTest)
+        {
+            var assemblyMetadatas = TestEngine.GetAssemblyMetadataAttributes(fileToTest);
+            var hiddenMetadata = assemblyMetadatas.FirstOrDefault(e => e.Key == MetadataVariable.Hidden);
+            return hiddenMetadata != null && bool.TryParse(hiddenMetadata.Value, out var result) && result;
+        }
+
         #region private
-        private static ApplicationPluginsDisposable CreateApplicationPlugin()
+        private static ApplicationPluginsDisposable CreateApplicationPlugin(bool startWithJournal = false)
         {
             var application = new ApplicationPluginsDisposable(
                                 Properties.Resources.ricaun_RevitTest_Application_bundle,
                                 "ricaun.RevitTest.Application.bundle.zip");
 
+            application.SetTempApplicationPluginsFolder(startWithJournal);
             application.SetException(ApplicationException);
             application.SetLog(ApplicationLog);
 

@@ -93,11 +93,12 @@ namespace ricaun.RevitTest.TestAdapter
                             await revit.RunReadTests(source, (tests) => { testNames = tests; },
                                 AdapterLogger.Logger.Debug,
                                 AdapterLogger.Logger.Debug,
-                                (error) => { consoleErrorTestCase += error + Environment.NewLine; AdapterLogger.Logger.Warning(error); });
+                                (error) => { consoleErrorTestCase += error + Environment.NewLine; AdapterLogger.Logger.Info(error); });
                         }
 
                         if (!string.IsNullOrEmpty(consoleErrorTestCase))
                         {
+                            AdapterLogger.Logger.Warning(consoleErrorTestCase);
                             testNames = new[] { TestAdapter.TestConsoleErrorFullName };
                         }
 

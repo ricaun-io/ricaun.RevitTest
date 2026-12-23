@@ -1,0 +1,57 @@
+<Project>
+  <!--
+  The 'PublishAfterBuild.targets' force to publish after build when Release configuration is selected.
+  The output files are deleted from the output directory and the publish files are copied to the output directory.
+  
+  Configuration for PublishSingleFile uses win-x64 runtime identifier, self-contained, and compression enabled. 
+  The native libraries are included for self-extracting. 
+  The SatelliteResourceLanguages is set to 'en' to include only English resources.
+  
+  <Import Project="PublishAfterBuild.targets" />
+  -->
+  
+  <PropertyGroup Condition="!$(TargetFramework.StartsWith('net4'))">
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <Target Name="PublishAfterBuild"
+        AfterTargets="Build"
+        Condition="'$(Configuration)' == 'Release'
+                   and '$(IsCrossTargetingBuild)' != 'true'
+                   and '$(RuntimeIdentifier)' != ''">
+
+    <RemoveDir Directories="$(PublishDir)" />
+    <ItemGroup>
+      <_TargetFiles Include="$(TargetDir)**\*" />
+    </ItemGroup>
+
+    <CallTarget Targets="Publish" />
+
+    <Delete Files="@(_TargetFiles)" />
+    <ItemGroup>
+      <_PublishFiles Include="$(PublishDir)**\*" />
+    </ItemGroup>
+
+    <Copy SourceFiles="@(_PublishFiles)"
+          DestinationFiles="@(_PublishFiles->'$(TargetDir)%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
+
+    <RemoveDir Directories="$(PublishDir)" />
+
+    <ItemGroup>
+      <_TargetDirectories Include="$([System.IO.Directory]::GetDirectories('$(TargetDir)', '*', System.IO.SearchOption.AllDirectories))"/>
+      <_TargetDirectories>
+        <Files>$([System.IO.Directory]::GetFiles("%(_TargetDirectories.Identity)", "*", System.IO.SearchOption.AllDirectories).get_Length())</Files>
+      </_TargetDirectories>
+    </ItemGroup>
+    <RemoveDir Directories="@(_TargetDirectories)" Condition="%(Files)=='0'"/>
+
+  </Target>
+
+</Project>
