@@ -228,7 +228,15 @@ namespace ricaun.RevitTest.Console.Revit.Utils
                             {
                                 var addinFolder = Path.GetDirectoryName(addinFile);
 
-                                startRevitLanguageArgument += " /runhidden /nosplash";
+                                var startRevitLanguageArgumentSplit = startRevitLanguageArgument
+                                    .Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries)
+                                    .ToList();
+
+                                startRevitLanguageArgumentSplit.Remove("/runmaximized"); // Remove Maximized to support hidden execution
+                                startRevitLanguageArgumentSplit.Add("/runhidden"); // Force To run Hidden
+                                startRevitLanguageArgumentSplit.Add("/nosplash"); // Force to not show splash screen
+
+                                startRevitLanguageArgument = string.Join(" ", startRevitLanguageArgumentSplit);
                                 forceToCloseRevit = true;
 
                                 Log.WriteLine($"{revitInstallation}: StartWithJournal[{addinFolder}] {startRevitLanguageArgument}");
