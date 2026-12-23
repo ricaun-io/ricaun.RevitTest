@@ -114,7 +114,7 @@ namespace ricaun.RevitTest.TestAdapter
         }
         #endregion
         private static bool IsLogDebug => System.Diagnostics.Debugger.IsAttached || AdapterSettings.Settings.NUnit.Verbosity > 2;
-
+  
         /// <summary>
         /// Run Tests using RevitTest.Console -t
         /// </summary>
@@ -177,7 +177,7 @@ namespace ricaun.RevitTest.TestAdapter
                         AdapterSettings.Settings.NUnit.Timeout,
                         AdapterLogger.Logger.Debug,
                         (message) => { if (IsLogDebug) AdapterLogger.Logger.Debug(message); },
-                        (error) => { consoleErrorTestCase += error + Environment.NewLine; AdapterLogger.Logger.Warning(error); },
+                        (error) => { consoleErrorTestCase += error + Environment.NewLine; AdapterLogger.Logger.Info(error); },
                         filters);
                 }
 
@@ -193,6 +193,7 @@ namespace ricaun.RevitTest.TestAdapter
 
                 if (!string.IsNullOrEmpty(consoleErrorTestCase))
                 {
+                    AdapterLogger.Logger.Warning(consoleErrorTestCase);
                     if (tests.Count != testRunsNames.Count)
                     {
                         foreach (var test in tests)
